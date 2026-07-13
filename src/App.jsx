@@ -5,7 +5,7 @@ import {
 } from "recharts";
 import { DATA_URL } from "./data.js";
 
-const PASSWORD = "john2026";
+const PASSWORD = "Elite2026";
 
 // Monthly direct cost per rep (avg of last 3 months from data)
 const REP_MONTHLY_COST = {
@@ -14,7 +14,7 @@ const REP_MONTHLY_COST = {
   "Ivan Garville":4293.33,"John Blackwell":4262.22,"Kyle Perkins":4200.00,
   "Spring Washington":4200.00,"Kevin Bradel":5040.00,
   "Aaron Acosta":4200.00,"Bonetta Crews":4200.00,
-  "Dakota Stevens":4200.00,"John Storz":4200.00,"Jason Andrus":4200.00,"Brett Olson":4200.00,
+  "Dakota Stevens":5000.00,"John Storz":4500.00,"Jason Andrus":5000.00,"Brett Olson":5000.00,
 };
 
 const REP_TENURE = {
@@ -22,11 +22,11 @@ const REP_TENURE = {
   "William Shannon":20,"Michael Buscio":13,"Ivan Garville":9,"John Blackwell":9,
   "Kyle Perkins":7,"Spring Washington":5,"Kevin Bradel":1,
   "Aaron Acosta":1,"Bonetta Crews":1,
-  "Dakota Stevens":24,"John Storz":43,"Jason Andrus":32,"Brett Olson":1,
+  "Dakota Stevens":27,"John Storz":45,"Jason Andrus":32,"Brett Olson":1,
 };
 
-const BDA_COLORS = ["#2196F3","#4CAF50","#FF9800","#E91E63","#9C27B0","#00BCD4","#FF5722","#8BC34A","#FFC107","#607D8B","#F44336","#3F51B5","#009688","#CDDC39","#FF4081","#00E5FF","#76FF03","#FF6D00","#D500F9","#00B0FF","#64FFDA","#EEFF41","#FF6E40","#40C4FF","#EA80FC","#A7FFEB","#FFD740","#FF6D00","#69F0AE","#B0BEC5","#EF9A9A","#CE93D8","#80CBC4","#A5D6A7","#FFE082","#90CAF9"];
-const SBC_COLORS  = ["#FF6B6B","#4ECDC4","#45B7D1","#96CEB4"];
+const BDA_COLORS = ["#e47058","#3fd583","#ce6cef","#dee458","#3fa3d5","#ef6c9d","#64e458","#5e3fd5","#efae6c","#58e4c7","#d53fc8","#beef6c","#5887e4","#d53f45","#6cef8d","#a458e4","#d5bc3f","#6cdeef","#e458a9","#6ad53f","#6c6cef","#e48158","#3fd597","#df6cef","#cce458","#3f8fd5","#ef6c8c","#58e45f","#713fd5","#efbe6c","#58e4d9","#d53fb5","#adef6c","#5875e4","#d54c3f","#6cef9e","#b658e4","#d5cf3f","#6ccdef","#e45898","#57d53f","#7d6cef"];
+const SBC_COLORS = ["#52b1e0","#d03972","#70ec65","#6f52e0","#d08539","#65ecd0","#e052d4","#97d039","#6592ec","#e05257","#39d05f","#ae65ec","#e0c952","#39bdd0"];
 
 // BDA commission rate by tenure
 // Under 12 months = 5%, 12+ months = 10% (grandfathered reps also at 10%)
@@ -35,12 +35,17 @@ const BDA_COMM_RATE = {
   "William Shannon":0.10,"Michael Buscio":0.10,"Ivan Garville":0.05,"John Blackwell":0.05,
   "Kyle Perkins":0.05,"Spring Washington":0.05,"Kevin Bradel":0.05,
   "Aaron Acosta":0.05,"Bonetta Crews":0.05,
-  "Dakota Stevens":0.10,"John Storz":0.10,"Jason Andrus":0.10,"Brett Olson":0.05,
+};
+
+// SBC commission rate (derived from actuals; SBC reps have NO associate split).
+// Only reps with a verified rate are projectable; others stay gated until provided.
+const SBC_COMM_RATE = {
+  "Dakota Stevens":0.30, "John Storz":0.20,
 };
 
 const lastName = name => name.split(" ").slice(-1)[0];
-const fmt$  = v => v == null ? "â€”" : `$${v >= 0 ? "" : "-"}${Math.abs(v).toLocaleString("en-US",{maximumFractionDigits:0})}`;
-const fmtPC = v => v == null ? "â€”" : v.toFixed(2) + "x";
+const fmt$  = v => v == null ? "—" : `$${v >= 0 ? "" : "-"}${Math.abs(v).toLocaleString("en-US",{maximumFractionDigits:0})}`;
+const fmtPC = v => v == null ? "—" : v.toFixed(2) + "x";
 
 // Generate future month labels e.g. "Mar-26", "Apr-26" ...
 function futureMonths(fromDateLabel, count) {
@@ -64,7 +69,7 @@ const CustomTooltip = ({ active, payload, label, rprLookup }) => {
     <div style={{ background:"#0f1f3d", border:"1px solid #1e3a6e", borderRadius:6, padding:"10px 14px", fontSize:12 }}>
       <div style={{ color:"#aaa", marginBottom:6, fontWeight:600 }}>{label}</div>
       {sorted.map(p => {
-        const isProj = p.dataKey.endsWith("â˜…");
+        const isProj = p.dataKey.endsWith("★");
         const repName = isProj ? p.dataKey.slice(0,-1) : p.dataKey;
         const rpr = rprLookup?.[label]?.[repName];
         return (
@@ -117,7 +122,7 @@ function PasswordGate({ children }) {
 
 export default function App() {
 
-  // â”€â”€ Remote data â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Remote data ────────────────────────────────────────────────────────────
   const [remoteData, setRemoteData] = useState(null);
   const [dataLoading, setDataLoading] = useState(true);
   useEffect(() => {
@@ -170,7 +175,7 @@ export default function App() {
     setProjection(null);
     setProjRep("");
     setShowRates(false);
-  }, [universe]);
+  }, [universe, remoteData]);
 
   const allReps   = universe === "bda" ? BDA_REPS    : SBC_REPS;
   const activeList= universe === "bda" ? BDA_ACTIVE  : SBC_ACTIVE;
@@ -232,8 +237,8 @@ export default function App() {
     const lastDate = pcData[pcData.length - 1]?.date;
     if (!lastDate) return pcData;
     const futureDates = futureMonths(lastDate, months);
-    const projKey = rep + "â˜…";
-    // Clone existing data â€” add projKey column as null
+    const projKey = rep + "★";
+    // Clone existing data — add projKey column as null
     const base = pcData.map(row => ({ ...row, [projKey]: null }));
     // Set last actual point as start of projection
     const lastActualIdx = lastIndexMap[rep];
@@ -249,7 +254,7 @@ export default function App() {
 
   const makeEndDot = (rep, color, isProj) => (props) => {
     const { cx, cy, index } = props;
-    const key = isProj ? rep + "â˜…" : rep;
+    const key = isProj ? rep + "★" : rep;
     const lastIdx = isProj ? chartData.length - 1 : lastIndexMap[rep];
     if (index !== lastIdx) return <g key={`e-${key}-${index}`} />;
     const val = chartData[index]?.[key];
@@ -276,17 +281,23 @@ export default function App() {
 
   const selectedReps = activeList.filter(r => activeReps.has(r));
 
+  // Only offer reps with a verified commission rate + salary on file for the active universe.
+  const projectableReps = activeList.filter(r =>
+    REP_MONTHLY_COST[r] !== undefined &&
+    (universe === "bda" ? BDA_COMM_RATE[r] : SBC_COMM_RATE[r]) !== undefined);
+
   // Projection calculation
   const runProjection = () => {
     if (!projRep || !projRevenue || !projMonths) return;
     const rev     = parseFloat(projRevenue.replace(/[^0-9.-]/g,""));
     const months  = parseInt(projMonths);
-    if (isNaN(rev) || isNaN(months) || months < 1) return;
+    if (isNaN(rev) || isNaN(months) || months < 1 || months > 24) return;
 
+    const isBDA     = universe === "bda";
     const monthlySalary = REP_MONTHLY_COST[projRep] || 4200;
-    const bdaRate   = BDA_COMM_RATE[projRep] ?? 0.10;
+    const bdaRate   = (isBDA ? BDA_COMM_RATE[projRep] : SBC_COMM_RATE[projRep]) ?? 0.10;
     const bdaComm   = rev * bdaRate;
-    const assocComm = rev * 0.25;
+    const assocComm = isBDA ? rev * 0.25 : 0;  // SBC reps have no associate split
     const salTotal  = monthlySalary * months;
     const taxRate   = 0.12;
     const payrollTax = (salTotal + bdaComm) * taxRate;
@@ -322,7 +333,7 @@ export default function App() {
       additionalCost,
       currentRPr,
       currentCCost,
-      currentPC: lastRPrRow ? currentRPr / Math.abs(currentCCost) : null,
+      currentPC: lastRPrRow && currentCCost !== 0 ? currentRPr / Math.abs(currentCCost) : null,
       finalRPr,
       finalCCost,
       finalPC,
@@ -345,9 +356,9 @@ export default function App() {
       if (list.some(r => src[i][r] != null)) return src[i].date;
     }
     return null;
-  }, [universe]);
+  }, [universe, remoteData]);
 
-  // â”€â”€ Overview computations â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Overview computations ──────────────────────────────────────────
   const overviewData = useMemo(() => {
     const list = universe === "bda" ? BDA_ACTIVE : SBC_ACTIVE;
     const pcSrc    = universe === "bda" ? BDA_DATE_PC    : SBC_DATE_PC;
@@ -361,7 +372,7 @@ export default function App() {
       const pct = latestPC != null ? Math.round(latestPC * 100) : null;
       return { rep, pc: latestPC, pct, rpr: latestRPr, ccost: latestCCost };
     }).sort((a,b) => (b.pct ?? -999) - (a.pct ?? -999));
-  }, [universe]);
+  }, [universe, remoteData]);
 
   const kpis = useMemo(() => {
     const valid = overviewData.filter(d => d.pc != null);
@@ -388,7 +399,7 @@ export default function App() {
         <div style={{ display:"flex", alignItems:"baseline", gap:16, marginBottom:4 }}>
           <h1 style={{ margin:0, fontSize:22, fontWeight:700, letterSpacing:0.5 }}>BDA PROJECTION</h1>
           <span style={{ color:"#888", fontSize:13 }}>
-            {universe.toUpperCase()} Â· Active Â· Gross Â· Direct costs + commissions
+            {universe.toUpperCase()} · Active · Gross · Direct costs + commissions
           </span>
           {lastUpdated && (
             <span style={{ marginLeft:"auto", fontFamily:"monospace", fontSize:11,
@@ -437,14 +448,14 @@ export default function App() {
           )}
         </div>
 
-        {/* â”€â”€ OVERVIEW TAB â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* ── OVERVIEW TAB ─────────────────────────────────────────────── */}
         {activeTab === "overview" && (
           <div>
             <div style={{ background:"#0f1f3d", border:"1px solid #1e2d4a", borderRadius:6,
               padding:"8px 16px", marginBottom:14, display:"flex", alignItems:"center", gap:8 }}>
-              <span style={{ color:"#aaa", fontSize:12 }}>â„¹</span>
+              <span style={{ color:"#aaa", fontSize:12 }}>ℹ</span>
               <span style={{ color:"#aaa", fontSize:12, fontStyle:"italic" }}>
-                Actuals only â€” no projections included in this view
+                Actuals only — no projections included in this view
               </span>
             </div>
 
@@ -475,7 +486,7 @@ export default function App() {
                 <div style={{ background:"#111827", borderRadius:8, padding:"18px 24px", marginBottom:16 }}>
                   <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:18 }}>
                     <div style={{ fontSize:11, fontWeight:700, color:"#2196F3", letterSpacing:0.5 }}>
-                      PROFIT GENERATED VS. COSTS â€” click to inspect
+                      PROFIT GENERATED VS. COSTS — click to inspect
                     </div>
                   </div>
                   {overviewData.map((d, i) => {
@@ -522,8 +533,8 @@ export default function App() {
                   })}
                   <div style={{ display:"flex", gap:20, marginTop:14 }}>
                     {[
-                      { color:"#4CAF50", label:"Above breakeven (â‰¥100%)" },
-                      { color:"#FFC107", label:"Profitable but recovering (0â€“99%)" },
+                      { color:"#4CAF50", label:"Above breakeven (≥100%)" },
+                      { color:"#FFC107", label:"Profitable but recovering (0–99%)" },
                       { color:"#E91E63", label:"Not yet profitable (<0%)" },
                     ].map(l => (
                       <div key={l.label} style={{ display:"flex", alignItems:"center", gap:6, fontSize:11, color:"#607D8B" }}>
@@ -542,12 +553,12 @@ export default function App() {
               if (!d) return null;
               const isAbove = d.pc >= 1;
               const color   = d.pc >= 1 ? "#4CAF50" : d.pc > 0 ? "#FFC107" : "#E91E63";
-              const dollarPer = d.pc != null ? d.pc.toFixed(2) : "â€”";
+              const dollarPer = d.pc != null ? d.pc.toFixed(2) : "—";
               return (
                 <div style={{ background:"#111827", borderRadius:8, padding:"18px 24px",
                   marginBottom:20, borderLeft:`3px solid ${color}` }}>
                   <div style={{ fontSize:11, fontWeight:700, color:"#2196F3", letterSpacing:0.5, marginBottom:16 }}>
-                    {inspectRep.toUpperCase()} Â· BREAKDOWN
+                    {inspectRep.toUpperCase()} · BREAKDOWN
                   </div>
                   <div style={{ display:"flex", gap:40, flexWrap:"wrap", marginBottom:18 }}>
                     {[
@@ -572,7 +583,7 @@ export default function App() {
                   </div>
                   {isAbove && (
                     <div style={{ fontSize:11, color:"#4CAF50", marginTop:8, fontWeight:700 }}>
-                      âœ“ Breakeven cleared â€” generating net return
+                      ✓ Breakeven cleared — generating net return
                     </div>
                   )}
                 </div>
@@ -581,7 +592,7 @@ export default function App() {
           </div>
         )}
 
-        {/* â”€â”€ DETAIL TAB â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* ── DETAIL TAB ───────────────────────────────────────────────── */}
         {activeTab === "detail" && (
           <div>
 
@@ -591,9 +602,14 @@ export default function App() {
           <div style={{ fontSize:13, fontWeight:700, color:"#2196F3", marginBottom:14, letterSpacing:0.5 }}>
             REVENUE PROJECTION TOOL
           </div>
+          {universe !== "bda" && (
+            <div style={{ fontSize:12, color:"#FFC107", marginBottom:10 }}>
+              SBC: only reps with a commission rate on file are shown (no associate split applied).
+            </div>
+          )}
           <div style={{ display:"flex", gap:32, alignItems:"flex-start" }}>
 
-            {/* LEFT â€” Inputs */}
+            {/* LEFT — Inputs */}
             <div style={{ display:"flex", gap:16, flexWrap:"wrap", alignItems:"flex-end", flex:1 }}>
 
               {/* Rep dropdown */}
@@ -603,7 +619,7 @@ export default function App() {
                   style={{ background:"#0f1f3d", color:"#fff", border:"1px solid #2a3a5a",
                     borderRadius:4, padding:"8px 12px", fontSize:13, cursor:"pointer", outline:"none", minWidth:200 }}>
                   <option value="">Select rep...</option>
-                  {activeList.map(r => <option key={r} value={r}>{r}</option>)}
+                  {projectableReps.map(r => <option key={r} value={r}>{r}</option>)}
                 </select>
               </div>
 
@@ -630,7 +646,7 @@ export default function App() {
                     const lastDate = pcData[pcData.length - 1]?.date;
                     if (!lastDate) return null;
                     const target = futureMonths(lastDate, parseInt(projMonths));
-                    return <span style={{ color:"#FFD700", fontSize:13, fontWeight:600 }}>â†’ {target[target.length-1]}</span>;
+                    return <span style={{ color:"#FFD700", fontSize:13, fontWeight:600 }}>→ {target[target.length-1]}</span>;
                   })()}
                 </div>
               </div>
@@ -640,7 +656,7 @@ export default function App() {
                 style={{ padding:"6px 12px", borderRadius:4, border:"1px solid #1e2d4a",
                   background:"transparent", color:"#607D8B", fontSize:11, cursor:"pointer",
                   alignSelf:"flex-end", display:"flex", alignItems:"center", gap:6 }}>
-                <span style={{ fontSize:13 }}>â„¹</span>
+                <span style={{ fontSize:13 }}>ℹ</span>
                 {showRates ? "Hide rates" : "Commission rates"}
               </button>
 
@@ -659,14 +675,14 @@ export default function App() {
               )}
             </div>
 
-            {/* Commission rates table â€” collapsible */}
+            {/* Commission rates table — collapsible */}
             {showRates && (
               <div style={{ width:"100%", marginTop:4, background:"#0a0f1e",
                 border:"1px solid #1e2d4a", borderRadius:6, padding:"12px 16px" }}>
                 <table style={{ width:"100%", borderCollapse:"collapse", fontSize:12 }}>
                   <thead>
                     <tr style={{ borderBottom:"1px solid #1e2d4a" }}>
-                      {["Rep","Tenure","BDA Comm","Note"].map(h => (
+                      {["Rep","Tenure","Comm","Note"].map(h => (
                         <th key={h} style={{ textAlign: h==="Rep"||h==="Note" ? "left" : "center",
                           padding:"4px 10px", fontSize:10, color:"#607D8B",
                           textTransform:"uppercase", letterSpacing:"0.05em", fontWeight:500 }}>{h}</th>
@@ -675,24 +691,27 @@ export default function App() {
                   </thead>
                   <tbody>
                     {activeList.map((rep, i) => {
-                      const rate    = BDA_COMM_RATE[rep] ?? 0.10;
-                      const tenure  = REP_TENURE[rep] ?? "â€”";
-                      const isHigh  = rate >= 0.10;
+                      const rate    = universe === "bda" ? BDA_COMM_RATE[rep] : SBC_COMM_RATE[rep];
+                      const hasRate = rate !== undefined;
+                      const tenure  = REP_TENURE[rep] ?? "—";
+                      const isHigh  = hasRate && rate >= 0.10;
                       return (
                         <tr key={rep} style={{ borderBottom:"1px solid #111827",
                           background: i % 2 === 0 ? "transparent" : "#0d1829" }}>
                           <td style={{ padding:"6px 10px", color:"#dde4f0" }}>{rep}</td>
                           <td style={{ padding:"6px 10px", textAlign:"center", color:"#607D8B" }}>{tenure} mo</td>
                           <td style={{ padding:"6px 10px", textAlign:"center" }}>
+                            {hasRate ? (
                             <span style={{
                               padding:"2px 8px", borderRadius:4, fontSize:11, fontWeight:600,
                               background: isHigh ? "rgba(76,175,80,0.12)" : "rgba(255,193,7,0.12)",
                               color: isHigh ? "#4CAF50" : "#FFC107",
                               border: `1px solid ${isHigh ? "rgba(76,175,80,0.3)" : "rgba(255,193,7,0.3)"}`
                             }}>{Math.round(rate * 100)}%</span>
+                            ) : <span style={{ color:"#3d4f6e", fontSize:11 }}>not on file</span>}
                           </td>
                           <td style={{ padding:"6px 10px", fontSize:11, color:"#607D8B" }}>
-                            {tenure >= 12 ? "12+ months" : "Under 12 months"}
+                            {universe === "bda" ? (tenure >= 12 ? "12+ months" : "Under 12 months") : "SBC · no assoc split"}
                           </td>
                         </tr>
                       );
@@ -700,12 +719,14 @@ export default function App() {
                   </tbody>
                 </table>
                 <div style={{ marginTop:8, fontSize:11, color:"#3d4f6e" }}>
-                  Assoc. comm: 25% for all reps Â· Payroll tax: 12% on salary + BDA comm
+                  {universe === "bda"
+                    ? "Assoc. comm: 25% for all reps · Payroll tax: 12% on salary + comm"
+                    : "SBC: no associate split · Payroll tax: 12% on salary + comm"}
                 </div>
               </div>
             )}
 
-            {/* RIGHT â€” Output column */}
+            {/* RIGHT — Output column */}
             <div style={{ minWidth:260, borderLeft:"1px solid #1e2d4a", paddingLeft:24, display:"flex", flexDirection:"column", gap:12 }}>
               {projRep && projMonths && !isNaN(parseInt(projMonths)) && projRevenue && !isNaN(parseFloat(projRevenue)) && (
                 <div style={{ fontSize:12, color:"#607D8B" }}>
@@ -714,16 +735,17 @@ export default function App() {
                     {(() => {
                       const rev     = parseFloat(projRevenue.replace(/[^0-9.-]/g,""));
                       const mo      = parseInt(projMonths);
+                      const isBDA   = universe === "bda";
                       const sal     = (REP_MONTHLY_COST[projRep] || 4200) * mo;
-                      const bdaRate = BDA_COMM_RATE[projRep] ?? 0.10;
-                      const bda     = rev * bdaRate;
-                      const asc     = rev * 0.25;
+                      const rate    = (isBDA ? BDA_COMM_RATE[projRep] : SBC_COMM_RATE[projRep]) ?? 0.10;
+                      const bda     = rev * rate;
+                      const asc     = isBDA ? rev * 0.25 : 0;
                       const tax     = (sal + bda) * 0.12;
                       return fmt$(sal + bda + asc + tax);
                     })()}
                   </span>
                   <span style={{ color:"#444", marginLeft:8, fontSize:11 }}>
-                    (salary + BDA comm {Math.round((BDA_COMM_RATE[projRep] ?? 0.10) * 100)}% + assoc comm 25% + payroll tax 12%)
+                    (salary + comm {Math.round(((universe === "bda" ? BDA_COMM_RATE[projRep] : SBC_COMM_RATE[projRep]) ?? 0.10) * 100)}%{universe === "bda" ? " + assoc comm 25%" : ""} + payroll tax 12%)
                   </span>
                 </div>
               )}
@@ -749,7 +771,7 @@ export default function App() {
                     color: projection.finalPC >= 1 ? "#4CAF50" : "#E91E63",
                     background: projection.finalPC >= 1 ? "#4CAF5022" : "#E91E6322",
                     border:`1px solid ${projection.finalPC >= 1 ? "#4CAF50" : "#E91E63"}` }}>
-                    {projection.finalPC >= 1 ? "âœ“ BREAKEVEN" : "âœ— STILL UNDERWATER"}
+                    {projection.finalPC >= 1 ? "✓ BREAKEVEN" : "✗ STILL UNDERWATER"}
                   </div>
                 </>
               ) : (
@@ -765,11 +787,11 @@ export default function App() {
         {/* Chart */}
         <div style={{ background:"#111827", borderRadius:8, padding:"16px 8px 8px", marginBottom:20 }}>
           <div style={{ color:"#aaa", fontSize:11, paddingLeft:16, marginBottom:8 }}>
-            P+/-C = RPr Ã· |Total Direct Cost|. &nbsp;
+            P+/-C = RPr ÷ |Total Direct Cost|. &nbsp;
             <span style={{ color:"#4CAF50" }}>Above 1.0x = payback zone</span>
-            &nbsp;Â·&nbsp;
+            &nbsp;·&nbsp;
             <span style={{ color:"#E91E63" }}>Below 1.0x = underwater</span>
-            {projection && <span style={{ color:"#FFD700", marginLeft:12 }}>â€” â€” Dotted = projected path for {projection.rep}</span>}
+            {projection && <span style={{ color:"#FFD700", marginLeft:12 }}>— — Dotted = projected path for {projection.rep}</span>}
           </div>
           <ResponsiveContainer width="100%" height={440}>
             <LineChart data={chartData} margin={{ top:8, right:160, left:10, bottom:4 }}>
@@ -789,10 +811,10 @@ export default function App() {
                   strokeWidth={2} dot={makeEndDot(rep, colorMap[rep], false)} connectNulls={false} />
               ))}
               {projection && (
-                <Line key={projection.rep+"â˜…"} type="monotone" dataKey={projection.rep+"â˜…"}
+                <Line key={projection.rep+"★"} type="monotone" dataKey={projection.rep+"★"}
                   stroke={colorMap[projection.rep]} strokeWidth={2} strokeDasharray="6 3"
                   dot={makeEndDot(projection.rep, colorMap[projection.rep], true)}
-                  connectNulls={false} />
+                  connectNulls={true} />
               )}
             </LineChart>
           </ResponsiveContainer>
@@ -827,7 +849,7 @@ export default function App() {
         {selectedReps.length > 0 && (
           <div style={{ background:"#111827", borderRadius:8, overflow:"hidden", marginBottom:20 }}>
             <div style={{ padding:"10px 16px", borderBottom:"1px solid #1e2d4a", fontSize:12, color:"#aaa", fontWeight:600 }}>
-              RPr & C.Cost by Calendar Period â€” Selected Reps
+              RPr & C.Cost by Calendar Period — Selected Reps
             </div>
             <div style={{ overflowX:"auto" }}>
               <table style={{ borderCollapse:"collapse", fontSize:12, whiteSpace:"nowrap", minWidth:"100%" }}>
@@ -870,7 +892,7 @@ export default function App() {
                               <td key={row.date} style={{ padding:"7px 12px", textAlign:"right",
                                 fontWeight: val != null ? 600 : 400,
                                 color: val == null ? "#2a3a55" : isPos ? "#4CAF50" : "#E91E63" }}>
-                                {val == null ? "â€”" : fmt$(val)}
+                                {val == null ? "—" : fmt$(val)}
                               </td>
                             );
                           })}
@@ -887,7 +909,7 @@ export default function App() {
                               <td key={row.date} style={{ padding:"7px 12px", textAlign:"right",
                                 fontWeight: val != null ? 500 : 400,
                                 color: val == null ? "#2a3a55" : "#E91E63" }}>
-                                {val == null ? "â€”" : fmt$(val)}
+                                {val == null ? "—" : fmt$(val)}
                               </td>
                             );
                           })}
@@ -907,3 +929,4 @@ export default function App() {
     </PasswordGate>
   );
 }
+
