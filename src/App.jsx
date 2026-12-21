@@ -408,6 +408,11 @@ export default function App() {
               Actuals through {lastUpdated}
             </span>
           )}
+          <span title="Oct-26 and Nov-26 were built from payroll salary tiers and QuickBooks revenue. Commissions, associate split and lead bonuses are $0 until per-rep figures arrive; Thomas Richardson is held out." style={{ fontFamily:"monospace", fontSize:11,
+            color:"#FFB300", background:"rgba(255,179,0,0.1)", border:"1px solid rgba(255,179,0,0.35)",
+            borderRadius:4, padding:"2px 10px", whiteSpace:"nowrap" }}>
+            Oct–Nov 2026 provisional: salaries from payroll tiers; commissions &amp; lead bonuses pending
+          </span>
         </div>
 
         {/* Top controls */}
